@@ -8,11 +8,9 @@ class VideoWidget extends StatefulWidget {
   @override
   State<VideoWidget> createState() => _VideoWidgetState();
 }
-
 class _VideoWidgetState extends State<VideoWidget> {
   late VideoPlayerController _videoController;
   late Future<void> _initializeVideoPlayerFuture;
-
   @override
   void initState() {
     super.initState();

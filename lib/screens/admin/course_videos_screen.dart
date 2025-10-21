@@ -20,7 +20,6 @@ class _CourseVideosScreenState extends State<CourseVideosScreen> {
   final _durationController = TextEditingController();
   final _tagsController = TextEditingController();
   Video? _editingVideo;
-
   @override
   void dispose() {
     _titleController.dispose();
@@ -42,7 +41,6 @@ class _CourseVideosScreenState extends State<CourseVideosScreen> {
       _durationController.clear();
       _tagsController.clear();
     }
-
     showDialog(
       context: context,
       builder: (context) => AlertDialog(

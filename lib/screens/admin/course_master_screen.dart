@@ -12,7 +12,6 @@ class CourseMasterScreen extends StatefulWidget {
   @override
   _CourseMasterScreenState createState() => _CourseMasterScreenState();
 }
-
 class _CourseMasterScreenState extends State<CourseMasterScreen> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -20,7 +19,6 @@ class _CourseMasterScreenState extends State<CourseMasterScreen> {
   final _levelController = TextEditingController();
   String? _selectedCategoryId;
   Course? _editingCourse;
-
   @override
   void dispose() {
     _nameController.dispose();
@@ -29,7 +27,6 @@ class _CourseMasterScreenState extends State<CourseMasterScreen> {
     _levelController.dispose();
     super.dispose();
   }
-
   void _showCourseDialog([Course? course]) {
     _editingCourse = course;
     if (course != null) {
@@ -45,7 +42,6 @@ class _CourseMasterScreenState extends State<CourseMasterScreen> {
       _levelController.clear();
       _selectedCategoryId = null;
     }
-
     showDialog(
       context: context,
       builder: (context) => AlertDialog(

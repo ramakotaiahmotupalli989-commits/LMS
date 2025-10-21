@@ -25,18 +25,14 @@ class CourseProvider with ChangeNotifier {
       fields: {'duration': '12 hours', 'level': 'Beginner'},
     ),
   ];
-
   List<Course> get courses => List.from(_courses);
-
   List<Course> getCoursesByCategory(String categoryId) {
     return _courses.where((c) => c.categoryId == categoryId).toList();
   }
-
   void addCourse(Course course) {
     _courses.add(course);
     notifyListeners();
   }
-
   void updateCourse(Course course) {
     final index = _courses.indexWhere((c) => c.id == course.id);
     if (index != -1) {
@@ -44,12 +40,10 @@ class CourseProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   void deleteCourse(String courseId) {
     _courses.removeWhere((c) => c.id == courseId);
     notifyListeners();
   }
-
   Course? getCourseById(String id) {
     try {
       return _courses.firstWhere((c) => c.id == id);

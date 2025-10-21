@@ -1,5 +1,5 @@
-
 import 'package:course_management_system/screens/admin/course_master_screen.dart';
+import 'package:course_management_system/screens/admin/enrollment_screen.dart';
 import 'package:course_management_system/screens/user/course_list_screen.dart';
 import 'package:course_management_system/screens/user/users_progress_screen.dart';
 import 'package:flutter/material.dart';
@@ -12,15 +12,17 @@ import 'category_selection_screen.dart';
 import 'video_player_screen.dart';
 import '../auth/login_screen.dart';
 import 'user_profile screen.dart';
+
 class UserDashboard extends StatelessWidget {
-  const UserDashboard({super.key});
+  final String username;
+
+  const UserDashboard({super.key, required this.username});
 
   @override
   Widget build(BuildContext context) {
     final courseProvider = Provider.of<CourseProvider>(context);
     final videoProvider = Provider.of<VideoProvider>(context);
     final progressProvider = Provider.of<UserProgressProvider>(context);
-    final String username = 'username';
     final ImageProvider userAvatar = const AssetImage('lib/images/avatar.jpg');
 
     final List<Map<String, dynamic>> menuItems = [
@@ -54,6 +56,12 @@ class UserDashboard extends StatelessWidget {
         'color': Colors.deepPurple,
       },
       {
+        'icon': Icons.lock,
+        'title': 'Enrollment',
+        'screen': CourseEnrollmentScreen(userId: int.tryParse(username) ?? 0),
+        'color': Colors.orange,
+      },
+      {
         'icon': Icons.logout,
         'title': 'Logout',
         'screen': const LoginPage(),
@@ -73,7 +81,7 @@ class UserDashboard extends StatelessWidget {
                 gradient: LinearGradient(
                   colors: [
                     Color.fromARGB(255, 5, 224, 244),
-                    Color.fromARGB(255, 146, 197, 217)
+                    Color.fromARGB(255, 146, 197, 217),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
@@ -85,19 +93,21 @@ class UserDashboard extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned(
-                      top: 40,
-                      left: 20,
-                      child: CircleAvatar(
-                        radius: 45,
-                        backgroundColor: Colors.white.withOpacity(0.15),
-                      )),
+                    top: 40,
+                    left: 20,
+                    child: CircleAvatar(
+                      radius: 45,
+                      backgroundColor: Colors.white.withOpacity(0.15),
+                    ),
+                  ),
                   Positioned(
-                      top: 60,
-                      right: 50,
-                      child: CircleAvatar(
-                        radius: 35,
-                        backgroundColor: Colors.white.withOpacity(0.1),
-                      )),
+                    top: 60,
+                    right: 50,
+                    child: CircleAvatar(
+                      radius: 35,
+                      backgroundColor: Colors.white.withOpacity(0.1),
+                    ),
+                  ),
                   Align(
                     alignment: Alignment.center,
                     child: Column(
@@ -113,7 +123,7 @@ class UserDashboard extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Welcome Koti',
+                          'Welcome $username',
                           style: const TextStyle(
                               color: Colors.white,
                               fontSize: 22,
@@ -133,16 +143,20 @@ class UserDashboard extends StatelessWidget {
                           ),
                           onPressed: () {
                             Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => UserProfileScreen(
-                                          userEmail: username,
-                                          userCourses: courseProvider.courses,
-                                        )));
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => UserProfileScreen(
+                                  userEmail: username,
+                                  userCourses: courseProvider.courses,
+                                ),
+                              ),
+                            );
                           },
-                          child: const Text('Profile',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 16)),
+                          child: const Text(
+                            'Profile',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 16),
+                          ),
                         ),
                       ],
                     ),
@@ -155,27 +169,28 @@ class UserDashboard extends StatelessWidget {
                 margin:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(40),
-                        topRight: Radius.circular(40)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.shade300,
-                        blurRadius: 15,
-                        offset: const Offset(0, -5),
-                      ),
-                    ]),
+                  color: Colors.white,
+                  borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(40),
+                      topRight: Radius.circular(40)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.shade300,
+                      blurRadius: 15,
+                      offset: const Offset(0, -5),
+                    ),
+                  ],
+                ),
                 child: GridView.builder(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
                   itemCount: menuItems.length,
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 24,
-                          mainAxisSpacing: 24,
-                          childAspectRatio: 1),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 24,
+                    mainAxisSpacing: 24,
+                    childAspectRatio: 1,
+                  ),
                   itemBuilder: (context, index) {
                     final item = menuItems[index];
                     return GestureDetector(
@@ -184,7 +199,8 @@ class UserDashboard extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => item['screen']),
+                              builder: (context) => item['screen'],
+                            ),
                           );
                         }
                       },
@@ -217,10 +233,11 @@ class UserDashboard extends StatelessWidget {
                             Text(
                               item['title'],
                               style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 16,
-                                  color: Colors.grey.shade900),
-                            )
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16,
+                                color: Colors.grey.shade900,
+                              ),
+                            ),
                           ],
                         ),
                       ),

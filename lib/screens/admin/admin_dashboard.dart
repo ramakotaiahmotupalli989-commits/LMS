@@ -1,12 +1,13 @@
-import 'package:course_management_system/models/checkpoint.dart';
-import 'package:course_management_system/models/video.dart';
+
 import 'package:course_management_system/screens/admin/category_master_screen.dart';
-import 'package:course_management_system/screens/admin/course_checkpoints_screen.dart';
 import 'package:course_management_system/screens/admin/course_master_screen.dart';
-import 'package:course_management_system/screens/admin/course_videos_screen.dart';
 import 'package:course_management_system/screens/admin/user_master_screen.dart';
 import 'package:course_management_system/screens/auth/login_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:course_management_system/screens/admin/course_videos_screen.dart';
+import 'package:course_management_system/screens/admin/course_checkpoints_screen.dart';
+import 'package:course_management_system/models/course.dart';
+import 'package:course_management_system/screens/admin/enrollment_screen.dart';
 
 class AdminDashboard extends StatefulWidget {
   const AdminDashboard({super.key});
@@ -35,6 +36,34 @@ class _AdminDashboardState extends State<AdminDashboard> {
         'label': 'Courses',
         'icon': Icons.book,
         'widget': CourseMasterScreen(),
+      },
+      {
+        'label': 'Course Videos',
+        'icon': Icons.video_library,
+        // Provide a default/dummy Course instance so the widget can be constructed here.
+        // Ideally you'd navigate to CourseVideosScreen with a real Course when a course
+        // is selected; this placeholder avoids the compile-time error.
+        'widget': CourseVideosScreen(
+          course: Course(
+            id: '',
+            categoryId: '',
+            name: 'Select a course',
+            description: '',
+          ),
+        ),
+      },
+      {
+        'label': 'course checkpoints',
+        'icon': Icons.check_circle,
+        // CourseCheckpointsScreen requires a Course; provide a minimal placeholder
+        'widget': CourseCheckpointsScreen(
+          course: Course(
+            id: '',
+            categoryId: '',
+            name: 'Select a course',
+            description: '',
+          ),
+        ),
       },
       {
         'label': 'Log out',

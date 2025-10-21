@@ -1,16 +1,22 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:course_management_system/services/registration_api_service.dart';
+
 class RegistrationPage extends StatefulWidget {
-  final void Function(String name, String email, String password)? onRegister;
-  const RegistrationPage({super.key, this.onRegister});
+  const RegistrationPage({super.key});
+
   @override
   State<RegistrationPage> createState() => _RegistrationPageState();
 }
+
 class _RegistrationPageState extends State<RegistrationPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -18,20 +24,37 @@ class _RegistrationPageState extends State<RegistrationPage> {
     _passwordController.dispose();
     super.dispose();
   }
+
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
+
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
-    await Future.delayed(const Duration(seconds: 1));
+    // Example: roleId is hardcoded as 1, replace as needed
+    final int roleId = 1;
 
-    if (mounted) {
-      widget.onRegister?.call(name, email, password);
-      Navigator.pop(context); 
+    try {
+      final response = await ApiService().register(name, email, roleId, password);
+      print('Registration success: $response');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Registration successful')),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Registration failed: $e')),
+        );
+      }
+    } finally {
+      setState(() => _isLoading = false);
     }
-    setState(() => _isLoading = false);
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -50,7 +73,6 @@ class _RegistrationPageState extends State<RegistrationPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // ✅ Logo
                 Image.asset(
                   "lib/images/withname png.png",
                   width: 160,
@@ -112,13 +134,11 @@ class _RegistrationPageState extends State<RegistrationPage> {
                     ),
                   ),
                   validator: (value) =>
-                      value == null || value.length < 6
-                          ? "Password must be at least 6 characters"
+                      value == null || value.length < 4
+                          ? "Password must be at least 4 characters"
                           : null,
                 ),
                 const SizedBox(height: 30),
-
-
                 _isLoading
                     ? const CircularProgressIndicator()
                     : SizedBox(
@@ -134,7 +154,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
                           onPressed: _register,
                           child: const Text(
                             "Register",
-                            style: TextStyle(fontSize: 18, color: Colors.white),
+                            style: TextStyle(fontSize: 18,color: Colors.white),
                           ),
                         ),
                       ),

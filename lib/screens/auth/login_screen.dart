@@ -29,47 +29,54 @@ class _LoginPageState extends State<LoginPage> {
     setState(() => _isLoading = true);
     try {
       if (email == "admin@gmail.com" && password == "1234") {
-        print("✅ Hardcoded admin login success");
         if (!mounted) return;
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) =>  AdminDashboard()),
+          MaterialPageRoute(builder: (_) => AdminDashboard()),
         );
-        return; 
+        return;
       }
-      print('Attempting API login');
+
       final token = await _apiService.login(email, password);
-      print('Login successful, token: $token');
-
       final userData = await _apiService.getMe(token);
-      print('User data fetched: $userData');
-
       final role = userData['role']?.toString().toLowerCase() ?? 'user';
-      print('User role: $role');
 
       if (!mounted) return;
-
       if (role == 'admin') {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) =>  AdminDashboard()),
+          MaterialPageRoute(builder: (_) => AdminDashboard()),
         );
       } else {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const UserDashboard()),
+          MaterialPageRoute(builder: (_) => UserDashboard(username: userData['username'] ?? '')),
         );
       }
-    } catch (e) {
-      String errorMessage = 'Login failed';
-      if (e.toString().contains('401')) {
-        errorMessage = 'Incorrect email or password';
-      } else if (e.toString().contains('timeout')) {
-        errorMessage = 'Request timed out. Check your internet connection.';
-      } else if (e.toString().contains('No token received')) {
-        errorMessage = 'Server error: No access token received. Please contact support.';
-      } else {
-        errorMessage = 'Server error. Please try again later.';
+    } on Exception catch (e) {
+      String errorMessage = 'Server error. Please try again later.';
+      // If ApiException is available, use its details
+      try {
+        // Access ApiException by checking runtimeType and toString contents
+        final exStr = e.toString();
+        if (exStr.toLowerCase().contains('invalid') || exStr.toLowerCase().contains('invalid credentials') || exStr.toLowerCase().contains('invalid email')) {
+          errorMessage = 'Incorrect email or password';
+        } else if (exStr.toLowerCase().contains('timeout')) {
+          errorMessage = 'Request timed out. Check your internet connection.';
+        } else if (exStr.toLowerCase().contains('no token')) {
+          errorMessage = 'Server error: No access token received. Please contact support.';
+        } else if (exStr.toLowerCase().contains('unauthorized')) {
+          errorMessage = 'Unauthorized. Please log in again.';
+        } else if (exStr.toLowerCase().contains('network')) {
+          errorMessage = 'Network error. Check your internet connection.';
+        } else if (exStr.toLowerCase().contains('http_error')) {
+          errorMessage = 'Server returned an error. Please try again later.';
+        } else {
+          // fallback uses the raw message for debugging but keeps user-friendly text
+          errorMessage = exStr;
+        }
+      } catch (_) {
+        // ignore
       }
 
       if (mounted) {

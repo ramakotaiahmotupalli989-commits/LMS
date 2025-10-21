@@ -11,7 +11,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
     debugShowCheckedModeBanner: false,
     home: const SplashScreen(),
-    );
+   );
   }
 }
 class SplashScreen extends StatefulWidget {
@@ -30,7 +30,7 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: VideoWidget(
-        videopath: "/lib/images/gannetz video.mp4",
+        videopath: "course_management_app/lib/images/gannetz.mp4",
         onVideoEnd: navigateToLogin,
       ),
       extendBodyBehindAppBar: true,
