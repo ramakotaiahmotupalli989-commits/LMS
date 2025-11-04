@@ -26,10 +26,12 @@ class UserProgressScreen extends StatelessWidget {
               final course = courses[index];
 
               // Get list of videos for this course
-              final courseVideos = videoProvider.getVideosByCourse(course.id);
+              final courseVideos =
+                  videoProvider.getVideosByCourse(course.id.toString());
 
               // Pass courseVideos to getCourseProgress
-              final progress = progressProvider.getCourseProgress(course.id, courseVideos);
+              final progress = progressProvider.getCourseProgress(
+                  course.id.toString(), courseVideos);
 
               return Card(
                 margin: const EdgeInsets.all(8),

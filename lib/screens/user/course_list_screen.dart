@@ -5,6 +5,7 @@ import '../../providers/video_provider.dart';
 import '../../models/category.dart';
 import '../../widgets/course_card.dart';
 import 'package:course_management_system/screens/user/video_player_screen.dart';
+
 class CourseListScreen extends StatelessWidget {
   final Category category;
   const CourseListScreen({Key? key, required this.category}) : super(key: key);
@@ -35,11 +36,13 @@ class CourseListScreen extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.book_outlined, size: 64, color: Colors.grey),
+                      const Icon(Icons.book_outlined,
+                          size: 64, color: Colors.grey),
                       const SizedBox(height: 16),
                       Text(
                         'No courses available in this category',
-                        style: TextStyle(fontSize: 18, color: Colors.grey.shade600),
+                        style: TextStyle(
+                            fontSize: 18, color: Colors.grey.shade600),
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -69,12 +72,14 @@ class CourseListScreen extends StatelessWidget {
                             course: course,
                             categoryName: category.name,
                             onTap: () {
-                              final videos = videoProvider.getVideosByCourse(course.id);
+                              final videos = videoProvider
+                                  .getVideosByCourse(course.id.toString());
                               if (videos.isNotEmpty) {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => UserVideoScreen( // ✅ Correct Widget Name
+                                    builder: (context) => UserVideoScreen(
+                                      // ✅ Correct Widget Name
                                       course: course,
                                       videos: videos,
                                     ),
@@ -83,7 +88,8 @@ class CourseListScreen extends StatelessWidget {
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('No videos available for this course'),
+                                    content: Text(
+                                        'No videos available for this course'),
                                   ),
                                 );
                               }

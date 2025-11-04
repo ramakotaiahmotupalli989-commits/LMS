@@ -3,22 +3,34 @@ import 'package:provider/provider.dart';
 import '../../providers/category_provider.dart';
 import '../../models/category.dart';
 import '../../widgets/custom_text_field.dart';
+
 class CategoryMasterScreen extends StatefulWidget {
   @override
   _CategoryMasterScreenState createState() => _CategoryMasterScreenState();
 }
+
 class _CategoryMasterScreenState extends State<CategoryMasterScreen> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   Category? _editingCategory;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => Provider.of<CategoryProvider>(context, listen: false)
+        .fetchCategories());
+  }
+
   @override
   void dispose() {
     _nameController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
+
   void _showCategoryDialog([Category? category]) {
     _editingCategory = category;
+
     if (category != null) {
       _nameController.text = category.name;
       _descriptionController.text = category.description;
@@ -26,10 +38,12 @@ class _CategoryMasterScreenState extends State<CategoryMasterScreen> {
       _nameController.clear();
       _descriptionController.clear();
     }
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(_editingCategory == null ? 'Add Category' : 'Edit Category'),
+        title:
+            Text(_editingCategory == null ? 'Add Category' : 'Edit Category'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -39,7 +53,7 @@ class _CategoryMasterScreenState extends State<CategoryMasterScreen> {
                 labelText: 'Category Name',
                 prefixIcon: Icons.category,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               CustomTextField(
                 controller: _descriptionController,
                 labelText: 'Description',
@@ -51,9 +65,7 @@ class _CategoryMasterScreenState extends State<CategoryMasterScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Cancel'),
-          ),
+              onPressed: () => Navigator.pop(context), child: Text('Cancel')),
           ElevatedButton(
             onPressed: _saveCategory,
             child: Text(_editingCategory == null ? 'Add' : 'Update'),
@@ -62,45 +74,56 @@ class _CategoryMasterScreenState extends State<CategoryMasterScreen> {
       ),
     );
   }
-  void _saveCategory() {
+
+  void _saveCategory() async {
     if (_nameController.text.isEmpty || _descriptionController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Please fill in all fields')),
       );
       return;
     }
-    final categoryProvider = Provider.of<CategoryProvider>(context, listen: false);
-    final category = Category(
-      id: _editingCategory?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-      name: _nameController.text,
-      description: _descriptionController.text,
-    );
+
+    final provider = Provider.of<CategoryProvider>(context, listen: false);
+
     if (_editingCategory == null) {
-      categoryProvider.addCategory(category);
+      // ✅ Add Category through Provider (API)
+      await provider.addCategory(
+        _nameController.text.trim(),
+        _descriptionController.text.trim(),
+      );
     } else {
-      categoryProvider.updateCategory(category);
+      // ✅ Update Category through Provider (API)
+      await provider.updateCategory(
+        _editingCategory!.id,
+        _nameController.text.trim(),
+        _descriptionController.text.trim(),
+      );
     }
+
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(_editingCategory == null ? 'Category added successfully' : 'Category updated successfully'),
+        content: Text(_editingCategory == null
+            ? 'Category added successfully'
+            : 'Category updated successfully'),
       ),
     );
   }
-  void _deleteCategory(String categoryId) {
+
+  void _deleteCategory(int categoryId) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Delete Category'),
-        content: Text('Are you sure you want to delete this category? All courses in this category will also be affected.'),
+        content: Text(
+            'Are you sure you want to delete this category? This action cannot be undone.'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Cancel'),
-          ),
+              onPressed: () => Navigator.pop(context), child: Text('Cancel')),
           ElevatedButton(
-            onPressed: () {
-              Provider.of<CategoryProvider>(context, listen: false).deleteCategory(categoryId);
+            onPressed: () async {
+              await Provider.of<CategoryProvider>(context, listen: false)
+                  .deleteCategory(categoryId);
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Category deleted successfully')),
@@ -113,68 +136,68 @@ class _CategoryMasterScreenState extends State<CategoryMasterScreen> {
       ),
     );
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-  floatingActionButton: FloatingActionButton(
-    onPressed: () => _showCategoryDialog(),
-    backgroundColor: Colors.orange,
-    child: const Icon(Icons.add, color: Colors.white),
-  ),
-  body: Consumer<CategoryProvider>(
-    builder: (context, categoryProvider, child) {
-      final categories = categoryProvider.categories;
-      if (categories.isEmpty) {
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              Icon(Icons.category_outlined, size: 64, color: Colors.grey),
-              SizedBox(height: 16),
-              Text('No categories found', style: TextStyle(fontSize: 18, color: Colors.grey)),
-            ],
-          ),
-        );
-      }
-      return ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: categories.length,
-        itemBuilder: (context, index) {
-          final category = categories[index];
-          return Card(
-            elevation: 4,
-            margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            child: ListTile(
-              contentPadding: const EdgeInsets.all(16),
-              leading: CircleAvatar(
-                backgroundColor: Colors.orange.shade100,
-                child: const Icon(Icons.category, color: Colors.orange),
-              ),
-              title: Text(
-                category.name,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Text(category.description),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.edit, color: Colors.blue),
-                    onPressed: () => _showCategoryDialog(category),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showCategoryDialog(),
+        backgroundColor: Colors.orange,
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
+      body: Consumer<CategoryProvider>(
+        builder: (context, provider, child) {
+          if (provider.isLoading) {
+            return Center(child: CircularProgressIndicator());
+          }
+
+          final categories = provider.categories;
+
+          if (categories.isEmpty) {
+            return Center(
+              child: Text('No categories found',
+                  style: TextStyle(fontSize: 16, color: Colors.grey)),
+            );
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: categories.length,
+            itemBuilder: (context, index) {
+              final category = categories[index];
+              return Card(
+                elevation: 4,
+                margin: const EdgeInsets.only(bottom: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+                child: ListTile(
+                  contentPadding: const EdgeInsets.all(16),
+                  leading: CircleAvatar(
+                    backgroundColor: Colors.orange.shade100,
+                    child: const Icon(Icons.category, color: Colors.orange),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.delete, color: Colors.red),
-                    onPressed: () => _deleteCategory(category.id),
+                  title: Text(category.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Text(category.description),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: Colors.blue),
+                        onPressed: () => _showCategoryDialog(category),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () => _deleteCategory(category.id),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           );
         },
-      );
-    },
-  ),
-);
-}
+      ),
+    );
+  }
 }

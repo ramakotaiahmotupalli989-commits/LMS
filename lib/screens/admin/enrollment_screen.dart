@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import '../../providers/course_provider.dart';
 import '../../services/enroll_api_service.dart';
 import 'package:provider/provider.dart';
+
 class CourseEnrollmentScreen extends StatefulWidget {
   final int userId;
   const CourseEnrollmentScreen({super.key, required this.userId});
   @override
   State<CourseEnrollmentScreen> createState() => _CourseEnrollmentScreenState();
 }
+
 class _CourseEnrollmentScreenState extends State<CourseEnrollmentScreen> {
   bool _isLoading = false;
   final ApiService _apiService = ApiService();
@@ -37,6 +39,7 @@ class _CourseEnrollmentScreenState extends State<CourseEnrollmentScreen> {
       setState(() => _isLoading = false);
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final courseProvider = Provider.of<CourseProvider>(context);
@@ -55,8 +58,15 @@ class _CourseEnrollmentScreenState extends State<CourseEnrollmentScreen> {
                   title: Text(course.name),
                   subtitle: Text(course.description),
                   trailing: ElevatedButton(
-                    onPressed: _isLoading ? null : () => _enroll(int.parse(course.id)),
-                    child: _isLoading ? const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2)) : const Text('Enroll'),
+                    onPressed: _isLoading
+                        ? null
+                        : () => _enroll(int.parse(course.id.toString())),
+                    child: _isLoading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Text('Enroll'),
                   ),
                 );
               },

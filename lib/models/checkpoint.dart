@@ -42,7 +42,6 @@ class Checkpoint {
       question: map['question'],
       options: (map['options'] as List<dynamic>?)?.cast<String>() ?? [],
       correctAnswerIndex: map['correctAnswerIndex'],
-
     );
   }
 }

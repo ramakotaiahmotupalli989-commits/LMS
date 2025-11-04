@@ -28,13 +28,15 @@ class _CourseVideosScreenState extends State<CourseVideosScreen> {
     _tagsController.dispose();
     super.dispose();
   }
+
   void _showVideoDialog([Video? video]) {
     _editingVideo = video;
     if (video != null) {
       _titleController.text = video.title;
       _urlController.text = video.url;
       _durationController.text = video.duration.toString();
-      _tagsController.text = (video.parameters['tags'] as List?)?.join(', ') ?? '';
+      _tagsController.text =
+          (video.parameters['tags'] as List?)?.join(', ') ?? '';
     } else {
       _titleController.clear();
       _urlController.clear();
@@ -98,11 +100,15 @@ class _CourseVideosScreenState extends State<CourseVideosScreen> {
       return;
     }
     final videoProvider = Provider.of<VideoProvider>(context, listen: false);
-    final tags = _tagsController.text.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+    final tags = _tagsController.text
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
     final video = Video(
       id: _editingVideo?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-      courseId: widget.course.id,
-      categoryId: widget.course.categoryId,
+      courseId: widget.course.id.toString(),
+      categoryId: widget.course.categoryId.toString(),
       title: _titleController.text,
       url: _urlController.text,
       duration: int.tryParse(_durationController.text) ?? 600,
@@ -121,16 +127,20 @@ class _CourseVideosScreenState extends State<CourseVideosScreen> {
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(_editingVideo == null ? 'Video added successfully' : 'Video updated successfully'),
+        content: Text(_editingVideo == null
+            ? 'Video added successfully'
+            : 'Video updated successfully'),
       ),
     );
   }
+
   void _deleteVideo(String videoId) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Delete Video'),
-        content: Text('Are you sure you want to delete this video? All associated checkpoints will also be deleted.'),
+        content: Text(
+            'Are you sure you want to delete this video? All associated checkpoints will also be deleted.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -138,7 +148,8 @@ class _CourseVideosScreenState extends State<CourseVideosScreen> {
           ),
           ElevatedButton(
             onPressed: () {
-              Provider.of<VideoProvider>(context, listen: false).deleteVideo(videoId);
+              Provider.of<VideoProvider>(context, listen: false)
+                  .deleteVideo(videoId);
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Video deleted successfully')),
@@ -151,11 +162,13 @@ class _CourseVideosScreenState extends State<CourseVideosScreen> {
       ),
     );
   }
+
   String _formatDuration(int seconds) {
     int minutes = seconds ~/ 60;
     int remainingSeconds = seconds % 60;
     return '${minutes}m ${remainingSeconds}s';
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -171,18 +184,22 @@ class _CourseVideosScreenState extends State<CourseVideosScreen> {
       ),
       body: Consumer<VideoProvider>(
         builder: (context, videoProvider, child) {
-          final videos = videoProvider.getVideosByCourse(widget.course.id);
-          
+          final videos =
+              videoProvider.getVideosByCourse(widget.course.id.toString());
+
           if (videos.isEmpty) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.video_library_outlined, size: 64, color: Colors.grey),
+                  Icon(Icons.video_library_outlined,
+                      size: 64, color: Colors.grey),
                   SizedBox(height: 16),
-                  Text('No videos found', style: TextStyle(fontSize: 18, color: Colors.grey)),
+                  Text('No videos found',
+                      style: TextStyle(fontSize: 18, color: Colors.grey)),
                   SizedBox(height: 8),
-                  Text('Add videos to get started', style: TextStyle(color: Colors.grey)),
+                  Text('Add videos to get started',
+                      style: TextStyle(color: Colors.grey)),
                 ],
               ),
             );
@@ -196,7 +213,8 @@ class _CourseVideosScreenState extends State<CourseVideosScreen> {
               return Card(
                 elevation: 4,
                 margin: EdgeInsets.only(bottom: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
                 child: ListTile(
                   contentPadding: EdgeInsets.all(16),
                   leading: Container(
@@ -206,7 +224,8 @@ class _CourseVideosScreenState extends State<CourseVideosScreen> {
                       color: Colors.blue.shade100,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.play_circle_filled, color: Colors.blue, size: 32),
+                    child: Icon(Icons.play_circle_filled,
+                        color: Colors.blue, size: 32),
                   ),
                   title: Text(
                     video.title,
@@ -218,16 +237,20 @@ class _CourseVideosScreenState extends State<CourseVideosScreen> {
                       SizedBox(height: 4),
                       Text('Duration: ${_formatDuration(video.duration)}'),
                       Text('Checkpoints: ${checkpoints.length}'),
-                      if (video.parameters['tags'] != null && (video.parameters['tags'] as List).isNotEmpty)
+                      if (video.parameters['tags'] != null &&
+                          (video.parameters['tags'] as List).isNotEmpty)
                         Padding(
                           padding: EdgeInsets.only(top: 4),
                           child: Wrap(
                             spacing: 4,
-                            children: (video.parameters['tags'] as List).map<Widget>((tag) {
+                            children: (video.parameters['tags'] as List)
+                                .map<Widget>((tag) {
                               return Chip(
-                                label: Text(tag, style: TextStyle(fontSize: 10)),
+                                label:
+                                    Text(tag, style: TextStyle(fontSize: 10)),
                                 backgroundColor: Colors.blue.shade50,
-                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                materialTapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
                               );
                             }).toList(),
                           ),

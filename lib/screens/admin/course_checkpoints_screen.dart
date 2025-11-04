@@ -9,19 +9,21 @@ import '../../widgets/empty_state_widget.dart';
 class CourseCheckpointsScreen extends StatefulWidget {
   final Course course;
 
-  const CourseCheckpointsScreen({Key? key, required this.course}) : super(key: key);
+  const CourseCheckpointsScreen({Key? key, required this.course})
+      : super(key: key);
 
   @override
-  _CourseCheckpointsScreenState createState() => _CourseCheckpointsScreenState();
+  _CourseCheckpointsScreenState createState() =>
+      _CourseCheckpointsScreenState();
 }
 
 class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
   final _formKey = GlobalKey<FormState>();
   final _questionController = TextEditingController();
   final _timeController = TextEditingController();
-  final List<TextEditingController> _choiceControllers = 
+  final List<TextEditingController> _choiceControllers =
       List.generate(4, (index) => TextEditingController());
-  
+
   String? _selectedVideoId;
   int _correctAnswerIndex = 0;
   Checkpoint? _editingCheckpoint;
@@ -68,7 +70,9 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
               color: Colors.green.shade600,
             ),
             SizedBox(width: 8),
-            Text(_editingCheckpoint == null ? 'Add Checkpoint' : 'Edit Checkpoint'),
+            Text(_editingCheckpoint == null
+                ? 'Add Checkpoint'
+                : 'Edit Checkpoint'),
           ],
         ),
         content: StatefulBuilder(
@@ -82,8 +86,9 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                   // Video Selection
                   Consumer<VideoProvider>(
                     builder: (context, videoProvider, child) {
-                      final videos = videoProvider.getVideosByCourse(widget.course.id);
-                      
+                      final videos = videoProvider
+                          .getVideosByCourse(widget.course.id.toString());
+
                       if (videos.isEmpty) {
                         return Container(
                           padding: EdgeInsets.all(16),
@@ -99,7 +104,8 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                               Expanded(
                                 child: Text(
                                   'No videos found. Add videos first before creating checkpoints.',
-                                  style: TextStyle(color: Colors.orange.shade700),
+                                  style:
+                                      TextStyle(color: Colors.orange.shade700),
                                 ),
                               ),
                             ],
@@ -112,9 +118,11 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                         decoration: InputDecoration(
                           labelText: 'Select Video *',
                           prefixIcon: Icon(Icons.video_library),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8)),
                         ),
-                        validator: (value) => value == null ? 'Please select a video' : null,
+                        validator: (value) =>
+                            value == null ? 'Please select a video' : null,
                         items: videos.map((video) {
                           return DropdownMenuItem(
                             value: video.id,
@@ -218,9 +226,10 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                               prefixIcon: _correctAnswerIndex == index
                                   ? Icons.check_circle
                                   : Icons.radio_button_unchecked,
-                              validator: (value) => value == null || value.trim().isEmpty
-                                  ? 'Please enter choice ${index + 1}'
-                                  : null,
+                              validator: (value) =>
+                                  value == null || value.trim().isEmpty
+                                      ? 'Please enter choice ${index + 1}'
+                                      : null,
                             ),
                           ),
                         ],
@@ -289,16 +298,17 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
     try {
       final videoProvider = Provider.of<VideoProvider>(context, listen: false);
       final choices = _choiceControllers.map((c) => c.text.trim()).toList();
-      
+
       // Validate that we have a correct answer selected
       if (_correctAnswerIndex < 0 || _correctAnswerIndex >= choices.length) {
         throw Exception('Please select a correct answer');
       }
 
       final checkpoint = Checkpoint(
-        id: _editingCheckpoint?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-        courseId: widget.course.id,
-        categoryId: widget.course.categoryId,
+        id: _editingCheckpoint?.id ??
+            DateTime.now().millisecondsSinceEpoch.toString(),
+        courseId: widget.course.id.toString(),
+        categoryId: widget.course.categoryId.toString(),
         videoId: _selectedVideoId!,
         timeInSeconds: int.parse(_timeController.text),
         question: _questionController.text.trim(),
@@ -313,14 +323,12 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
       }
 
       Navigator.pop(context);
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            _editingCheckpoint == null 
-                ? 'Checkpoint added successfully' 
-                : 'Checkpoint updated successfully'
-          ),
+          content: Text(_editingCheckpoint == null
+              ? 'Checkpoint added successfully'
+              : 'Checkpoint updated successfully'),
           backgroundColor: Colors.green,
         ),
       );
@@ -411,7 +419,9 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
     } else if (seconds < 3600) {
       int minutes = seconds ~/ 60;
       int remainingSeconds = seconds % 60;
-      return remainingSeconds > 0 ? '${minutes}m ${remainingSeconds}s' : '${minutes}m';
+      return remainingSeconds > 0
+          ? '${minutes}m ${remainingSeconds}s'
+          : '${minutes}m';
     } else {
       int hours = seconds ~/ 3600;
       int minutes = (seconds % 3600) ~/ 60;
@@ -470,24 +480,27 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
       ),
       body: Consumer<VideoProvider>(
         builder: (context, videoProvider, child) {
-          final videos = videoProvider.getVideosByCourse(widget.course.id);
+          final videos =
+              videoProvider.getVideosByCourse(widget.course.id.toString());
           final allCheckpoints = <Checkpoint>[];
-          
+
           for (final video in videos) {
-            allCheckpoints.addAll(videoProvider.getCheckpointsByVideo(video.id));
+            allCheckpoints
+                .addAll(videoProvider.getCheckpointsByVideo(video.id));
           }
-          
+
           allCheckpoints.sort((a, b) {
             final videoComparison = a.videoId.compareTo(b.videoId);
             if (videoComparison != 0) return videoComparison;
             return a.timeInSeconds.compareTo(b.timeInSeconds);
           });
-          
+
           if (videos.isEmpty) {
             return EmptyStateWidget(
               icon: Icons.video_library_outlined,
               title: 'No Videos Available',
-              subtitle: 'Add videos to this course before creating checkpoints.',
+              subtitle:
+                  'Add videos to this course before creating checkpoints.',
               action: ElevatedButton.icon(
                 onPressed: () => Navigator.pop(context),
                 icon: Icon(Icons.arrow_back),
@@ -495,12 +508,13 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
               ),
             );
           }
-          
+
           if (allCheckpoints.isEmpty) {
             return EmptyStateWidget(
               icon: Icons.quiz_outlined,
               title: 'No Checkpoints',
-              subtitle: 'Create interactive checkpoints to engage your students during video playback.',
+              subtitle:
+                  'Create interactive checkpoints to engage your students during video playback.',
               action: ElevatedButton.icon(
                 onPressed: () => _showCheckpointDialog(),
                 icon: Icon(Icons.add),
@@ -525,11 +539,12 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                 final checkpoint = allCheckpoints[index];
                 final video = videoProvider.getVideoById(checkpoint.videoId);
                 final isLast = index == allCheckpoints.length - 1;
-                
+
                 return Card(
                   elevation: 4,
                   margin: EdgeInsets.only(bottom: isLast ? 80 : 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                   child: ExpansionTile(
                     leading: Container(
                       width: 50,
@@ -556,7 +571,8 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.video_library, size: 16, color: Colors.grey.shade600),
+                              Icon(Icons.video_library,
+                                  size: 16, color: Colors.grey.shade600),
                               SizedBox(width: 4),
                               Expanded(
                                 child: Text(
@@ -570,7 +586,8 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                           SizedBox(height: 4),
                           Row(
                             children: [
-                              Icon(Icons.schedule, size: 16, color: Colors.grey.shade600),
+                              Icon(Icons.schedule,
+                                  size: 16, color: Colors.grey.shade600),
                               SizedBox(width: 4),
                               Text(
                                 'At ${_formatTime(checkpoint.timeInSeconds)}',
@@ -581,7 +598,8 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                               ),
                               Spacer(),
                               Container(
-                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: Colors.blue.shade100,
                                   borderRadius: BorderRadius.circular(12),
@@ -643,19 +661,24 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                               ),
                             ),
                             SizedBox(height: 8),
-                            
+
                             ...checkpoint.options.asMap().entries.map((entry) {
                               int choiceIndex = entry.key;
                               String choice = entry.value;
-                              bool isCorrect = choiceIndex == checkpoint.correctAnswerIndex;
-                              
+                              bool isCorrect =
+                                  choiceIndex == checkpoint.correctAnswerIndex;
+
                               return Container(
                                 margin: EdgeInsets.only(bottom: 8),
                                 padding: EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: isCorrect ? Colors.green.shade50 : Colors.grey.shade50,
+                                  color: isCorrect
+                                      ? Colors.green.shade50
+                                      : Colors.grey.shade50,
                                   border: Border.all(
-                                    color: isCorrect ? Colors.green.shade300 : Colors.grey.shade300,
+                                    color: isCorrect
+                                        ? Colors.green.shade300
+                                        : Colors.grey.shade300,
                                     width: isCorrect ? 2 : 1,
                                   ),
                                   borderRadius: BorderRadius.circular(8),
@@ -666,12 +689,15 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                                       width: 24,
                                       height: 24,
                                       decoration: BoxDecoration(
-                                        color: isCorrect ? Colors.green : Colors.grey.shade400,
+                                        color: isCorrect
+                                            ? Colors.green
+                                            : Colors.grey.shade400,
                                         shape: BoxShape.circle,
                                       ),
                                       child: Center(
                                         child: Text(
-                                          String.fromCharCode(65 + choiceIndex), // A, B, C, D
+                                          String.fromCharCode(
+                                              65 + choiceIndex), // A, B, C, D
                                           style: TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.bold,
@@ -686,8 +712,12 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                                         choice,
                                         style: TextStyle(
                                           fontSize: 14,
-                                          color: isCorrect ? Colors.green.shade800 : Colors.black87,
-                                          fontWeight: isCorrect ? FontWeight.w500 : FontWeight.normal,
+                                          color: isCorrect
+                                              ? Colors.green.shade800
+                                              : Colors.black87,
+                                          fontWeight: isCorrect
+                                              ? FontWeight.w500
+                                              : FontWeight.normal,
                                         ),
                                       ),
                                     ),
@@ -712,7 +742,8 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                               children: [
                                 Expanded(
                                   child: OutlinedButton.icon(
-                                    onPressed: () => _showCheckpointDialog(checkpoint),
+                                    onPressed: () =>
+                                        _showCheckpointDialog(checkpoint),
                                     icon: Icon(Icons.edit, size: 18),
                                     label: Text('Edit'),
                                     style: OutlinedButton.styleFrom(
@@ -724,7 +755,8 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                                 SizedBox(width: 12),
                                 Expanded(
                                   child: OutlinedButton.icon(
-                                    onPressed: () => _deleteCheckpoint(checkpoint),
+                                    onPressed: () =>
+                                        _deleteCheckpoint(checkpoint),
                                     icon: Icon(Icons.delete, size: 18),
                                     label: Text('Delete'),
                                     style: OutlinedButton.styleFrom(
@@ -746,7 +778,8 @@ class _CourseCheckpointsScreenState extends State<CourseCheckpointsScreen> {
                               ),
                               child: Row(
                                 children: [
-                                  Icon(Icons.analytics, color: Colors.blue, size: 20),
+                                  Icon(Icons.analytics,
+                                      color: Colors.blue, size: 20),
                                   SizedBox(width: 8),
                                   Expanded(
                                     child: Text(

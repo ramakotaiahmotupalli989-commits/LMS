@@ -1,8 +1,8 @@
-import 'package:course_management_system/services/api_service.dart';
+import 'package:course_management_system/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import '../admin/admin_dashboard.dart';
-import '../user/user_dashboard.dart';
-import 'registration_page.dart';
+import '../user/user_dashboard.dart'; // Add this
+
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -13,7 +13,7 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final ApiService _apiService = ApiService();
+  final AuthService _apiService = AuthService();
   bool _isLoading = false;
 
   Future<void> _login() async {
@@ -26,77 +26,42 @@ class _LoginPageState extends State<LoginPage> {
       );
       return;
     }
-    setState(() => _isLoading = true);
-    try {
-      if (email == "admin@gmail.com" && password == "1234") {
-        if (!mounted) return;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => AdminDashboard()),
-        );
-        return;
-      }
 
-      final token = await _apiService.login(email, password);
-      final userData = await _apiService.getMe(token);
-      final role = userData['role']?.toString().toLowerCase() ?? 'user';
+    setState(() => _isLoading = true);
+
+    try {
+      // Call login endpoint
+      final result = await _apiService.login(email, password);
+
+      final token = result['access_token'];
+      final user = result['user'];
+      final role = user['role_name']?.toLowerCase() ?? 'user';
 
       if (!mounted) return;
+
+      // ✅ Navigate based on role
       if (role == 'admin') {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => AdminDashboard()),
+          MaterialPageRoute(builder: (_) => const AdminDashboard()),
         );
       } else {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => UserDashboard(username: userData['username'] ?? '')),
+          MaterialPageRoute(
+            builder: (_) => UserDashboard(username: user['name'] ?? email),
+          ),
         );
       }
-    } on Exception catch (e) {
-      String errorMessage = 'Server error. Please try again later.';
-      // If ApiException is available, use its details
-      try {
-        // Access ApiException by checking runtimeType and toString contents
-        final exStr = e.toString();
-        if (exStr.toLowerCase().contains('invalid') || exStr.toLowerCase().contains('invalid credentials') || exStr.toLowerCase().contains('invalid email')) {
-          errorMessage = 'Incorrect email or password';
-        } else if (exStr.toLowerCase().contains('timeout')) {
-          errorMessage = 'Request timed out. Check your internet connection.';
-        } else if (exStr.toLowerCase().contains('no token')) {
-          errorMessage = 'Server error: No access token received. Please contact support.';
-        } else if (exStr.toLowerCase().contains('unauthorized')) {
-          errorMessage = 'Unauthorized. Please log in again.';
-        } else if (exStr.toLowerCase().contains('network')) {
-          errorMessage = 'Network error. Check your internet connection.';
-        } else if (exStr.toLowerCase().contains('http_error')) {
-          errorMessage = 'Server returned an error. Please try again later.';
-        } else {
-          // fallback uses the raw message for debugging but keeps user-friendly text
-          errorMessage = exStr;
-        }
-      } catch (_) {
-        // ignore
-      }
-
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(errorMessage)),
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
         );
       }
-      print('❌ Login error: $e');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
-  }
-
-  void _goToRegister() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const RegistrationPage(),
-      ),
-    );
   }
 
   @override
@@ -110,11 +75,6 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[100],
-      appBar: AppBar(
-        title: const Text(""),
-        centerTitle: true,
-        backgroundColor: Colors.lightBlueAccent,
-      ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -132,7 +92,6 @@ class _LoginPageState extends State<LoginPage> {
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.email),
                   labelText: "Email",
-                  hintText: "Enter your email",
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -142,14 +101,13 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 keyboardType: TextInputType.emailAddress,
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 20),
               TextField(
                 controller: _passwordController,
                 obscureText: true,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.lock),
                   labelText: "Password",
-                  hintText: "Enter your password",
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -178,14 +136,6 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ),
-              const SizedBox(height: 20),
-              TextButton(
-                onPressed: _goToRegister,
-                child: const Text(
-                  "New user? Register here",
-                  style: TextStyle(fontSize: 16, color: Colors.black),
-                ),
-              ),
             ],
           ),
         ),

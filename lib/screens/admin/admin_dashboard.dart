@@ -1,4 +1,3 @@
-
 import 'package:course_management_system/screens/admin/category_master_screen.dart';
 import 'package:course_management_system/screens/admin/course_master_screen.dart';
 import 'package:course_management_system/screens/admin/user_master_screen.dart';
@@ -14,13 +13,27 @@ class AdminDashboard extends StatefulWidget {
   @override
   _AdminDashboardState createState() => _AdminDashboardState();
 }
+
 class _AdminDashboardState extends State<AdminDashboard> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int selectedIndex = -1;
   final List<Map<String, dynamic>> menuItems = [];
+
   @override
   void initState() {
     super.initState();
+
+    // Dummy course to avoid constructor errors
+    final placeholderCourse = Course(
+      id: 0,
+      categoryId: 0,
+      name: 'Select a course',
+      description: '',
+      duration: '',
+      level: CourseLevel.beginner,
+      price: 0.0,
+    );
+
     menuItems.addAll([
       {
         'label': 'User Master',
@@ -40,29 +53,18 @@ class _AdminDashboardState extends State<AdminDashboard> {
       {
         'label': 'Course Videos',
         'icon': Icons.video_library,
-        // Provide a default/dummy Course instance so the widget can be constructed here.
-        // Ideally you'd navigate to CourseVideosScreen with a real Course when a course
-        // is selected; this placeholder avoids the compile-time error.
-        'widget': CourseVideosScreen(
-          course: Course(
-            id: '',
-            categoryId: '',
-            name: 'Select a course',
-            description: '',
-          ),
-        ),
+        'widget': CourseVideosScreen(course: placeholderCourse),
       },
       {
-        'label': 'course checkpoints',
+        'label': 'Course Checkpoints',
         'icon': Icons.check_circle,
-        // CourseCheckpointsScreen requires a Course; provide a minimal placeholder
-        'widget': CourseCheckpointsScreen(
-          course: Course(
-            id: '',
-            categoryId: '',
-            name: 'Select a course',
-            description: '',
-          ),
+        'widget': CourseCheckpointsScreen(course: placeholderCourse),
+      },
+      {
+        'label': 'Enrollments',
+        'icon': Icons.school,
+        'widget': CourseEnrollmentScreen(
+          userId: 0,
         ),
       },
       {
@@ -77,17 +79,21 @@ class _AdminDashboardState extends State<AdminDashboard> {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text("Logged out successfully")),
     );
+
     await Future.delayed(const Duration(milliseconds: 500));
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => LoginPage()),
     );
   }
+
   @override
   Widget build(BuildContext context) {
     String appBarTitle = selectedIndex == -1
         ? "Welcome Admin"
         : menuItems[selectedIndex]['label'];
+
     return Scaffold(
       key: _scaffoldKey,
       appBar: AppBar(
@@ -96,9 +102,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         backgroundColor: Colors.blue,
         leading: IconButton(
           icon: const Icon(Icons.menu),
-          onPressed: () {
-            _scaffoldKey.currentState?.openDrawer(); // open left drawer
-          },
+          onPressed: () => _scaffoldKey.currentState?.openDrawer(),
         ),
       ),
       drawer: Drawer(
@@ -136,7 +140,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 title: Text(item['label']),
                 selected: selectedIndex == index,
                 onTap: () {
-                  Navigator.pop(context); // close drawer
+                  Navigator.pop(context);
                   if (item['label'] == 'Log out') {
                     _handleLogout();
                   } else {
@@ -150,7 +154,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
           ],
         ),
       ),
-      // Body shows welcome message initially
       body: selectedIndex == -1
           ? const Center(
               child: Text(

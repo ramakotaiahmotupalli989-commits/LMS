@@ -1,50 +1,101 @@
 import 'package:flutter/material.dart';
 import '../models/course.dart';
+import '../services/course_service.dart';
 
 class CourseProvider with ChangeNotifier {
-  final List<Course> _courses = [
-    Course(
-      id: '1',
-      categoryId: '1',
-      name: 'Introduction to Python',
-      description: 'Learn Python basics for data science',
-      fields: {'duration': '10 hours', 'level': 'Beginner'},
-    ),
-    Course(
-      id: '2',
-      categoryId: '1',
-      name: 'Machine Learning Fundamentals',
-      description: 'Understanding ML algorithms and concepts',
-      fields: {'duration': '15 hours', 'level': 'Intermediate'},
-    ),
-    Course(
-      id: '3',
-      categoryId: '2',
-      name: 'Thermodynamics',
-      description: 'Basic principles of thermodynamics',
-      fields: {'duration': '12 hours', 'level': 'Beginner'},
-    ),
-  ];
-  List<Course> get courses => List.from(_courses);
-  List<Course> getCoursesByCategory(String categoryId) {
-    return _courses.where((c) => c.categoryId == categoryId).toList();
-  }
-  void addCourse(Course course) {
-    _courses.add(course);
+  final CourseService _service = CourseService();
+
+  List<Course> _courses = [];
+  bool _isLoading = false;
+
+  List<Course> get courses => List.unmodifiable(_courses);
+  bool get isLoading => _isLoading;
+
+  Future<void> fetchCourses() async {
+    _isLoading = true;
     notifyListeners();
-  }
-  void updateCourse(Course course) {
-    final index = _courses.indexWhere((c) => c.id == course.id);
-    if (index != -1) {
-      _courses[index] = course;
+    try {
+      _courses = await _service.getCourses();
+    } catch (e) {
+      debugPrint('Error fetching courses: $e');
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
-  void deleteCourse(String courseId) {
-    _courses.removeWhere((c) => c.id == courseId);
-    notifyListeners();
+
+  Future<void> addCourse({
+    required String name,
+    required String description,
+    required String duration,
+    required CourseLevel level,
+    required double price,
+    required int categoryId,
+  }) async {
+    try {
+      final created = await _service.addCourse(
+        name: name,
+        description: description,
+        duration: duration,
+        level: level.displayName,
+        price: price,
+        categoryId: categoryId,
+      );
+      _courses.add(created);
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error adding course: $e');
+      rethrow;
+    }
   }
-  Course? getCourseById(String id) {
+
+  Future<void> updateCourse({
+    required int id,
+    String? name,
+    String? description,
+    String? duration,
+    CourseLevel? level,
+    double? price,
+    int? categoryId,
+  }) async {
+    try {
+      final updated = await _service.updateCourse(
+        id: id,
+        name: name,
+        description: description,
+        duration: duration,
+        level: level?.displayName,
+        price: price,
+        categoryId: categoryId,
+      );
+
+      final index = _courses.indexWhere((c) => c.id == id);
+      if (index != -1) {
+        _courses[index] = updated;
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('Error updating course: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> deleteCourse(int id) async {
+    try {
+      await _service.deleteCourse(id);
+      _courses.removeWhere((c) => c.id == id);
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error deleting course: $e');
+      rethrow;
+    }
+  }
+
+  List<Course> getCoursesByCategory(int categoryId) {
+    return _courses.where((c) => c.categoryId == categoryId).toList();
+  }
+
+  Course? getCourseById(int id) {
     try {
       return _courses.firstWhere((c) => c.id == id);
     } catch (e) {

@@ -1,4 +1,3 @@
-import 'package:course_management_system/screens/admin/course_master_screen.dart';
 import 'package:course_management_system/screens/admin/enrollment_screen.dart';
 import 'package:course_management_system/screens/user/course_list_screen.dart';
 import 'package:course_management_system/screens/user/users_progress_screen.dart';
@@ -25,6 +24,17 @@ class UserDashboard extends StatelessWidget {
     final progressProvider = Provider.of<UserProgressProvider>(context);
     final ImageProvider userAvatar = const AssetImage('lib/images/avatar.jpg');
 
+    // ✅ Placeholder course with correct type values
+    final Course fallbackCourse = Course(
+      id: 0,
+      categoryId: 0,
+      name: 'No Course',
+      description: '',
+      duration: '',
+      level: CourseLevel.beginner,
+      price: 0.0,
+    );
+
     final List<Map<String, dynamic>> menuItems = [
       {
         'icon': Icons.category,
@@ -44,7 +54,7 @@ class UserDashboard extends StatelessWidget {
         'screen': UserVideoScreen(
           course: courseProvider.courses.isNotEmpty
               ? courseProvider.courses.first
-              : Course(id: '0', name: 'No Course', description: '', categoryId: ''),
+              : fallbackCourse,
           videos: videoProvider.videos,
         ),
         'color': Colors.indigo,
@@ -90,160 +100,83 @@ class UserDashboard extends StatelessWidget {
                     bottomLeft: Radius.circular(30),
                     bottomRight: Radius.circular(30)),
               ),
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: 40,
-                    left: 20,
-                    child: CircleAvatar(
-                      radius: 45,
-                      backgroundColor: Colors.white.withOpacity(0.15),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircleAvatar(
+                      radius: 46,
+                      backgroundImage: userAvatar,
                     ),
-                  ),
-                  Positioned(
-                    top: 60,
-                    right: 50,
-                    child: CircleAvatar(
-                      radius: 35,
-                      backgroundColor: Colors.white.withOpacity(0.1),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Welcome $username',
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold),
                     ),
-                  ),
-                  Align(
-                    alignment: Alignment.center,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        CircleAvatar(
-                          radius: 50,
-                          backgroundColor: Colors.white,
-                          child: CircleAvatar(
-                            radius: 46,
-                            backgroundImage: userAvatar,
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white.withOpacity(0.4),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20)),
+                      ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => UserProfileScreen(
+                              userEmail: username,
+                              userCourses: courseProvider.courses,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Welcome $username',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 6),
-                        const SizedBox(height: 12),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white.withOpacity(0.4),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 28, vertical: 10),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20)),
-                            elevation: 6,
-                            shadowColor: Colors.black54,
-                          ),
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => UserProfileScreen(
-                                  userEmail: username,
-                                  userCourses: courseProvider.courses,
-                                ),
-                              ),
-                            );
-                          },
-                          child: const Text(
-                            'Profile',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 16),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Container(
-                margin:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(40),
-                      topRight: Radius.circular(40)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.shade300,
-                      blurRadius: 15,
-                      offset: const Offset(0, -5),
+                        );
+                      },
+                      child: const Text('Profile'),
                     ),
                   ],
                 ),
-                child: GridView.builder(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
-                  itemCount: menuItems.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 24,
-                    mainAxisSpacing: 24,
-                    childAspectRatio: 1,
-                  ),
-                  itemBuilder: (context, index) {
-                    final item = menuItems[index];
-                    return GestureDetector(
-                      onTap: () {
-                        if (item['screen'] != null) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => item['screen'],
-                            ),
-                          );
-                        }
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade100,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.shade300,
-                              blurRadius: 8,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            CircleAvatar(
-                              radius: 28,
-                              backgroundColor:
-                                  item['color'].withOpacity(0.15),
-                              child: Icon(
-                                item['icon'],
-                                color: item['color'],
-                                size: 28,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              item['title'],
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                fontSize: 16,
-                                color: Colors.grey.shade900,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+              ),
+            ),
+            Expanded(
+              child: GridView.builder(
+                padding: const EdgeInsets.all(20),
+                itemCount: menuItems.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 24,
+                  mainAxisSpacing: 24,
                 ),
+                itemBuilder: (context, index) {
+                  final item = menuItems[index];
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => item['screen']));
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade100,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CircleAvatar(
+                            radius: 28,
+                            backgroundColor: item['color'].withOpacity(0.15),
+                            child: Icon(item['icon'],
+                                color: item['color'], size: 28),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(item['title']),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],

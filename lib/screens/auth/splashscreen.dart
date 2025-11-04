@@ -1,24 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:course_management_system/screens/auth/login_screen.dart';
 import 'package:video_player/video_player.dart';
+
 void main() {
   runApp(const MyApp());
 }
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-    debugShowCheckedModeBanner: false,
-    home: const SplashScreen(),
-   );
+      debugShowCheckedModeBanner: false,
+      home: const SplashScreen(),
+    );
   }
 }
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
+
 class _SplashScreenState extends State<SplashScreen> {
   void navigateToLogin() {
     Navigator.pushReplacement(
@@ -26,6 +30,7 @@ class _SplashScreenState extends State<SplashScreen> {
       MaterialPageRoute(builder: (context) => const LoginPage()),
     );
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -37,13 +42,17 @@ class _SplashScreenState extends State<SplashScreen> {
     );
   }
 }
+
 class VideoWidget extends StatefulWidget {
   final String videopath;
   final VoidCallback onVideoEnd;
-  const VideoWidget({Key? key, required this.videopath, required this.onVideoEnd}) : super(key: key);
+  const VideoWidget(
+      {Key? key, required this.videopath, required this.onVideoEnd})
+      : super(key: key);
   @override
   State<VideoWidget> createState() => _VideoWidgetState();
 }
+
 class _VideoWidgetState extends State<VideoWidget> {
   late VideoPlayerController _videoController;
   late Future<void> _initializeVideoPlayerFuture;
@@ -62,11 +71,13 @@ class _VideoWidgetState extends State<VideoWidget> {
       }
     });
   }
+
   @override
   void dispose() {
     _videoController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(

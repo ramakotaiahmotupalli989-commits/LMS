@@ -36,7 +36,8 @@ class _RegistrationPageState extends State<RegistrationPage> {
     final int roleId = 1;
 
     try {
-      final response = await ApiService().register(name, email, roleId, password);
+      final response =
+          await ApiService().register(name, email, roleId, password);
       print('Registration success: $response');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -133,10 +134,9 @@ class _RegistrationPageState extends State<RegistrationPage> {
                       borderSide: BorderSide.none,
                     ),
                   ),
-                  validator: (value) =>
-                      value == null || value.length < 4
-                          ? "Password must be at least 4 characters"
-                          : null,
+                  validator: (value) => value == null || value.length < 4
+                      ? "Password must be at least 4 characters"
+                      : null,
                 ),
                 const SizedBox(height: 30),
                 _isLoading
@@ -154,7 +154,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
                           onPressed: _register,
                           child: const Text(
                             "Register",
-                            style: TextStyle(fontSize: 18,color: Colors.white),
+                            style: TextStyle(fontSize: 18, color: Colors.white),
                           ),
                         ),
                       ),

@@ -1,38 +1,70 @@
+import 'package:course_management_system/models/category.dart';
+import 'package:course_management_system/services/catagory_service.dart';
 import 'package:flutter/material.dart';
-import '../models/category.dart';
 
 class CategoryProvider with ChangeNotifier {
-  final List<Category> _categories = [
-    Category(id: '1', name: 'Data Science', description: 'Learn data science fundamentals'),
-    Category(id: '2', name: 'Mechanical', description: 'Mechanical engineering courses'),
-    Category(id: '3', name: 'Electrical', description: 'Electrical engineering courses'),
-  ];
+  final CategoryApiService _apiService = CategoryApiService();
 
-  List<Category> get categories => List.from(_categories);
+  List<Category> _categories = [];
+  bool _isLoading = false;
 
-  void addCategory(Category category) {
-    _categories.add(category);
+  List<Category> get categories => _categories;
+  bool get isLoading => _isLoading;
+
+  Future<void> fetchCategories() async {
+    _isLoading = true;
     notifyListeners();
-  }
 
-  void updateCategory(Category category) {
-    final index = _categories.indexWhere((c) => c.id == category.id);
-    if (index != -1) {
-      _categories[index] = category;
+    try {
+      _categories = await _apiService.fetchCategories();
+    } catch (e) {
+      debugPrint('Error fetching categories: $e');
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
 
-  void deleteCategory(String categoryId) {
-    _categories.removeWhere((c) => c.id == categoryId);
-    notifyListeners();
-  }
-
-  Category? getCategoryById(String id) {
+  /// ✅ ADD THIS METHOD
+  Category? getCategoryById(int id) {
     try {
       return _categories.firstWhere((c) => c.id == id);
-    } catch (e) {
+    } catch (_) {
       return null;
+    }
+  }
+
+  Future<void> addCategory(String name, String description) async {
+    try {
+      final newCategory = await _apiService.createCategory(name, description);
+      _categories.add(newCategory);
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error adding category: $e');
+    }
+  }
+
+  Future<void> updateCategory(int id, String name, String description) async {
+    try {
+      final updatedCategory =
+          await _apiService.updateCategory(id, name, description);
+      final index = _categories.indexWhere((cat) => cat.id == id);
+      if (index != -1) {
+        _categories[index] = updatedCategory;
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('Error updating category: $e');
+    }
+  }
+
+  Future<void> deleteCategory(int id) async {
+    try {
+      await _apiService.deleteCategory(id);
+      _categories.removeWhere((cat) => cat.id == id);
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error deleting category: $e');
     }
   }
 }
